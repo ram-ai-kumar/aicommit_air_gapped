@@ -542,24 +542,35 @@ select_backend() {
 
 ### Testing Strategy
 
-The project uses a single BATS (Bash Automated Testing System) suite under `test/`:
+The project uses a single BATS (Bash Automated Testing System) suite under `test/`, pinned to BATS 1.14.0 for development and CI:
 
 - **Smoke**: Script loading, defaults, help, temp directories
 - **Unit**: Individual shell function behavior in `lib/`
 - **Negative**: Missing Ollama, missing models, invalid backends
 - **Edge**: Empty input, binary files, long diffs, spaces in filenames
-- **Security**: Sensitive file exclusion, model-name injection, no model ID exposure
+- **Security**: Sensitive file exclusion, model-name injection, no model ID exposure, secure test tempdirs
 - **Exception**: Ollama errors, memory errors, backend failures
+- **Regression**: Previously fixed shell, zsh, grouping, and workflow behaviors
 - **Compliance**: Conventional Commit type/scope/length validation
 - **Integration**: `--dry-run`, `--verbose`, multi-file staging, end-to-end commits
+
+Install the pinned test dependency without sudo:
+
+```bash
+./scripts/install-bats.sh
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/aicommit/bats/1.14.0/bin:$PATH"
+```
 
 Run the suite with:
 
 ```bash
-./test/run_tests.sh        # all categories
-bats test/contexts/smoke.bats   # single category
-bats test/unit/                 # all unit tests
+./test/run_tests.sh             # all categories through the project runner
+./test/run_tests.sh unit        # one category through the project runner
+bats test/contexts/smoke.bats   # single category directly
+bats test/unit/                 # all unit tests directly
 ```
+
+The runner preserves serial TAP output by default. `--filter`, `--tags`, `--jobs`, `--junit`, `--output-dir`, and `--print-output-on-failure` are opt-in pass-through/reporting controls. Parallel execution requires GNU parallel or rush.
 
 Security scanning is performed with `gitleaks` and `trivy` from `test/run_tests.sh`.
 

@@ -132,16 +132,39 @@ Supported manifest formats (monorepos & polyglot workspaces):
 
 ## 🧪 Testing
 
-The project uses BATS (Bash Automated Testing System) as its single test framework:
+The project uses BATS (Bash Automated Testing System) as its single test framework, pinned to BATS 1.14.0 for development and CI.
+
+Install the pinned test dependency without sudo:
 
 ```bash
-./test/run_tests.sh              # run all 8 categories
-bats test/contexts/smoke.bats    # run smoke tests only
-bats test/unit/                  # run unit tests
+./scripts/install-bats.sh
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/aicommit/bats/1.14.0/bin:$PATH"
+```
+
+Contributors using mise can instead run `mise install`.
+
+Run tests:
+
+```bash
+./test/run_tests.sh              # run all 9 categories
+./test/run_tests.sh unit         # run unit tests through the project runner
+bats test/contexts/smoke.bats    # run smoke tests directly
+bats test/unit/                  # run unit tests directly
 ./test/run_tests.sh --security   # run the security scan
 ```
 
-Test categories: smoke, unit, negative, edge, security, exception, compliance, integration.
+Useful opt-in runner flags:
+
+```bash
+./test/run_tests.sh --filter 'zsh' unit
+./test/run_tests.sh --jobs 4 unit
+./test/run_tests.sh --junit --output-dir tmp/test-results smoke
+./test/run_tests.sh --print-output-on-failure smoke
+```
+
+Test categories: smoke, unit, negative, edge, security, exception, regression, compliance, integration.
+
+The default runner mode remains serial TAP output. Parallel execution requires GNU parallel or rush to be installed separately.
 
 ## 🔗 Cross-References
 

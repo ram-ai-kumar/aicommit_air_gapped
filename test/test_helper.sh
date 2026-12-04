@@ -17,14 +17,14 @@ ORIGINAL_HOME=""
 setup_test_env() {
     ORIGINAL_DIR="$(cd "$(pwd)" && pwd)"
     ORIGINAL_HOME="${HOME:-}"
-    TEST_TEMP_DIR="/tmp/aicommit-test-$RANDOM-$$"
+    TEST_TEMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/aicommit-test.XXXXXXXX") || return 1
     export TEST_TEMP_DIR
-    mkdir -p "$TEST_TEMP_DIR"
+    chmod 700 "$TEST_TEMP_DIR" || return 1
     export HOME="$TEST_TEMP_DIR"
     TEST_REPO_DIR="$TEST_TEMP_DIR/test_repo"
 
     mkdir -p "$TEST_REPO_DIR"
-    cd "$TEST_REPO_DIR"
+    cd "$TEST_REPO_DIR" || return 1
     git init --quiet
     git config user.name "Test User"
     git config user.email "test@example.com"
@@ -36,10 +36,10 @@ setup_test_env() {
     # Isolate aicommit install from real ~/.aicommit
     export AICOMMIT_DIR="$TEST_TEMP_DIR/aicommit"
     mkdir -p "$AICOMMIT_DIR"/{lib,config,templates,bin}
-    cp -r "$ORIGINAL_DIR/lib"       "$AICOMMIT_DIR/"
-    cp -r "$ORIGINAL_DIR/config"    "$AICOMMIT_DIR/"
-    cp -r "$ORIGINAL_DIR/templates" "$AICOMMIT_DIR/"
-    cp -r "$ORIGINAL_DIR/bin"       "$AICOMMIT_DIR/"
+    cp -R "$ORIGINAL_DIR/lib"       "$AICOMMIT_DIR/"
+    cp -R "$ORIGINAL_DIR/config"    "$AICOMMIT_DIR/"
+    cp -R "$ORIGINAL_DIR/templates" "$AICOMMIT_DIR/"
+    cp -R "$ORIGINAL_DIR/bin"       "$AICOMMIT_DIR/"
     chmod 755 "$AICOMMIT_DIR/bin/"* 2>/dev/null || true
     export PATH="$AICOMMIT_DIR/bin:$PATH"
     cp    "$ORIGINAL_DIR/aicommit.sh" "$AICOMMIT_DIR/"
@@ -72,7 +72,12 @@ setup_test_env() {
 
 cleanup_test_env() {
     cd "$ORIGINAL_DIR" 2>/dev/null || true
-    rm -rf "$TEST_TEMP_DIR" 2>/dev/null || true
+    if [ -n "${TEST_TEMP_DIR:-}" ]; then
+        case "$TEST_TEMP_DIR" in
+            */aicommit-test.*) rm -rf "$TEST_TEMP_DIR" 2>/dev/null || true ;;
+            *) printf 'warning: refusing to remove unexpected TEST_TEMP_DIR: %s\n' "$TEST_TEMP_DIR" >&2 ;;
+        esac
+    fi
     if [ -n "$ORIGINAL_HOME" ]; then
         export HOME="$ORIGINAL_HOME"
     fi

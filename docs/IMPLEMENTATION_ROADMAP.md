@@ -18,8 +18,8 @@ This roadmap outlines the strategic implementation plan for AI Commit, organized
 
 **Status**: Completed  
 **Business Case**: Single test framework matching the shell implementation, faster execution, audit readiness  
-**Implementation**: BATS-based smoke, unit, negative, edge, security, exception, compliance, and integration tests  
-**Success Metrics**: 194+ tests, all categories passing, no language mix
+**Implementation**: BATS-based smoke, unit, negative, edge, security, exception, regression, compliance, and integration tests\
+**Success Metrics**: 580+ tests, all categories passing, no language mix
 
 #### 2. Test Coverage Expansion
 
@@ -129,7 +129,7 @@ This roadmap outlines the strategic implementation plan for AI Commit, organized
 
 #### Deliverables
 
-- **Unified BATS Test Suite**: Shell-native smoke, unit, negative, edge, security, exception, compliance, and integration tests
+- **Unified BATS Test Suite**: Shell-native smoke, unit, negative, edge, security, exception, regression, compliance, and integration tests
 - **Zero Trust Architecture Compliance**: Automated ZTA validation
 - **Security Scan Fixes**: Context-aware secret detection
 - **Publish-Ready Installer**: One-liner installation capability

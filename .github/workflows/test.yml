@@ -6,86 +6,103 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Test Suite
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        shell: [bash, zsh]
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install BATS
-        run: |
-          git clone https://github.com/bats-core/bats-core.git
-          sudo bats-core/install.sh /usr/local
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git curl coreutils zsh
+          sudo apt-get install -y git curl coreutils zsh jq tar ca-certificates
+
+      - name: Install pinned BATS
+        run: |
+          bash scripts/install-bats.sh "$RUNNER_TEMP/bats"
+          echo "$RUNNER_TEMP/bats/bin" >> "$GITHUB_PATH"
 
       - name: Setup test environment
         run: |
           chmod +x test/test_helper.sh
           echo "Test environment ready"
 
+      - name: Validate shell syntax
+        run: |
+          for script in aicommit.sh lib/*.sh scripts/*.sh test/run_tests.sh test/test_helper.sh bin/*; do
+            bash -n "$script"
+          done
+          for script in aicommit.sh lib/*.sh; do
+            zsh -n "$script"
+          done
+
       - name: Run Smoke Tests
         id: smoke
         run: |
           echo "🚀 Running smoke tests..."
-          bats test/contexts/smoke.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results smoke
 
       - name: Run Unit Tests
         id: unit
         run: |
           echo "🧪 Running unit tests..."
-          bats test/unit/
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results unit
 
       - name: Run Negative Tests
         id: negative
         run: |
           echo "❌ Running negative tests..."
-          bats test/contexts/negative.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results negative
 
       - name: Run Edge Tests
         id: edge
         run: |
           echo "🔍 Running edge tests..."
-          bats test/contexts/edge.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results edge
 
       - name: Run Security Tests
         id: security
         run: |
           echo "🔒 Running security tests..."
-          bats test/contexts/security.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results security
 
       - name: Run Exception Tests
         id: exception
         run: |
           echo "⚠️ Running exception tests..."
-          bats test/contexts/exception.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results exception
 
       - name: Run Regression Tests
         id: regression
         run: |
           echo "🔄 Running regression tests..."
-          bats test/contexts/regression.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results regression
 
       - name: Run Compliance Tests
         id: compliance
         run: |
           echo "📋 Running compliance tests..."
-          bats test/contexts/compliance.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results compliance
 
       - name: Run Integration Tests
         id: integration
         run: |
           echo "🔄 Running integration tests..."
-          bats test/contexts/integration.bats
+          ./test/run_tests.sh --print-output-on-failure --junit --output-dir test-results integration
+
+      - name: Run Zsh Compatibility Tests
+        id: zsh
+        run: |
+          echo "🐚 Running zsh compatibility tests..."
+          bats --print-output-on-failure --filter zsh test/unit/
 
       - name: Generate Test Report
         if: always()
@@ -99,43 +116,58 @@ jobs:
           REGRESSION: ${{ steps.regression.outcome }}
           COMPLIANCE: ${{ steps.compliance.outcome }}
           INTEGRATION: ${{ steps.integration.outcome }}
+          ZSH: ${{ steps.zsh.outcome }}
         run: |
-          echo "## Test Results Summary" >> $GITHUB_STEP_SUMMARY
-          echo "| Test Category | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------------|--------|" >> $GITHUB_STEP_SUMMARY
-          for cat in Smoke Unit Negative Edge Security Exception Regression Compliance Integration; do
-            upper=$(echo "$cat" | tr '[:lower:]' '[:upper:]' | tr ' ' '_')
-            outcome="${!upper}"
-            icon="✅"
-            [ "$outcome" != "success" ] && icon="❌"
-            echo "| ${cat} Tests | ${icon} |" >> $GITHUB_STEP_SUMMARY
-          done
+          {
+            echo "## Test Results Summary"
+            echo "| Test Category | Status |"
+            echo "|---------------|--------|"
+            for cat in Smoke Unit Negative Edge Security Exception Regression Compliance Integration Zsh; do
+              upper=$(echo "$cat" | tr '[:lower:]' '[:upper:]' | tr ' ' '_')
+              outcome="${!upper}"
+              icon="✅"
+              [ "$outcome" != "success" ] && icon="❌"
+              echo "| ${cat} Tests | ${icon} |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Test Artifacts
         if: failure()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: test-logs
           path: |
             .git/aicommit/
             test-results/
           retention-days: 7
+          if-no-files-found: ignore
 
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl coreutils zsh jq tar ca-certificates
+
+      - name: Install pinned BATS
+        run: |
+          bash scripts/install-bats.sh "$RUNNER_TEMP/bats"
+          echo "$RUNNER_TEMP/bats/bin" >> "$GITHUB_PATH"
 
       - name: Run security tests
         run: |
           chmod +x test/test_helper.sh
-          bats test/contexts/security.bats
+          bats --print-output-on-failure test/contexts/security.bats
 
       - name: Install security scanners
         run: |
-          sudo apt-get update
           sudo apt-get install -y gitleaks
 
       - name: Check for secrets

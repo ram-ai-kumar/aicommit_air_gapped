@@ -12,6 +12,13 @@ teardown() {
 
 # ─── Least Privilege: run dir permissions ────────────────────────────────────
 
+@test "test temporary directory is owner-only and securely named" {
+    local perms
+    perms=$(stat -f %A "$TEST_TEMP_DIR" 2>/dev/null || stat -c %a "$TEST_TEMP_DIR" 2>/dev/null)
+    [ "$perms" = "700" ]
+    [[ "$TEST_TEMP_DIR" == */aicommit-test.* ]]
+}
+
 @test "run directory is created with 700 permissions (owner-only)" {
     local d perms
     d=$(get_aicommit_tmp_dir)

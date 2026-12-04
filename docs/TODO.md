@@ -17,7 +17,7 @@ This document consolidates all scheduled, pending, and planned features from acr
 - Centralize default model configuration
 - Close real coverage gaps in smoke, unit, edge, security, exception, compliance, and integration tests
 - Use gitleaks and trivy for context-aware secret detection
-  **Success Metrics**: 194+ tests passing, 0% false-positive security scans, single test language
+  **Success Metrics**: 580+ tests passing, 0% false-positive security scans, single test language
 
 ### Fix Security Scan False Positives
 
@@ -233,11 +233,11 @@ The following items have been implemented and are no longer pending:
 
 - ✅ **Single Model Enforcement** - Strict use of the configured/default model only
 - ✅ **Security Hardening** - Model name sanitization and command injection prevention
-- ✅ **Comprehensive Testing** - 87 test cases covering all functionality
+- ✅ **Comprehensive Testing** - 580+ test cases covering all functionality
 - ✅ **Backend Abstraction** - Clean separation between LLM backends
 - ✅ **Documentation Organization** - Structured docs with clear navigation
 - ✅ **Model Selection Preference** - Strict configuration respect for configured/default models only
-- ✅ **BATS Test Consolidation** - 194+ tests organized into 8 focused categories
+- ✅ **BATS Test Consolidation** - 580+ tests organized into 9 focused categories
 
 ---
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-04
+
+- chore(docs): update documentation with pinned BATS 1.14.0 and expanded
+
+
+- test(harness): pin checksum-verified BATS 1.14.0 installation without sudo
+- test(harness): secure test temporary directories and correct TAP failure accounting
+- ci(test): repair pinned BATS setup, zsh compatibility coverage, and security-scan bootstrap
+
 ## [1.1.0] - 2026-11-21
 
 - feat(docs): add timestamp tiebreak feature to changelog
