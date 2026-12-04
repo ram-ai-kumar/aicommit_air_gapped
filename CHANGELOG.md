@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-04
+
+- chore(config): update ruby tool to bats in mise configuration
+
+
 ## [1.1.2] - 2026-12-04
 
 - chore(core): add test-results directory to gitignore
